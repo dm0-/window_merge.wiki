@@ -1,0 +1,1 @@
+Welcome to the window_merge wiki!

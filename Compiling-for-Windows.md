@@ -8,53 +8,52 @@ The commands given here are all to be copied and pasted into a terminal displayi
 
     su -c 'sed -i -e s/enabled=1/enabled=0/ /etc/yum.repos.d/fedora-updates.repo' -
 
-## Building GtkSpell for MinGW
-One of the libraries needed by the Pidgin build process for Windows, GtkSpell, is not packaged in Fedora.  We will build an RPM for it in the next few steps.  First, install some packages for RPM development.
+## Installing Build Dependencies
+
+A few MinGW libraries are required to easily build Pidgin plugins for Windows that are not yet included in Fedora repositories.  Choose one of the following two methods to install them.
+
+### The Fast Way
+
+This method will use pre-built RPMs so that only the plugin itself remains to be compiled.  Manually download and install the packages by pasting the following lines into the terminal.
+
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.noarch.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpurple-2.10.3-1.fc16.noarch.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.noarch.rpm
+    su -c "yum --nogpgcheck -y install '$PWD'/mingw32-*.noarch.rpm" -
+
+### The Long Way
+
+These MinGW libraries can also be built from source.  This is useful if you need to specify a different version of one of the projects or if you just don't trust installing binaries from strangers.  First, install some packages for RPM development.
 
     su -c 'yum -y install redhat-rpm-config rpmdevtools yum-utils' -
 
-You can download a pre-built source RPM for it here.
+Download pre-built source RPMs for GtkSpell and Pidgin libraries.
 
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.src.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.src.rpm
 
-Next, retrieve the libraries and tools required to build GtkSpell.
+_The instructions beyond this point will simply build the RPMs from source.  It is assumed that if you need to modify the sources, you'll know what you need to do._
+
+Since GtkSpell is required by Pidgin, it will be built and installed first.  The following commands will retrieve its dependencies, build the RPM, and install it.
 
     su -c "yum-builddep -y '$PWD/mingw32-gtkspell-2.0.16-1.fc16.src.rpm'" -
-
-Now build the package.
-
     rpmbuild --rebuild mingw32-gtkspell-2.0.16-1.fc16.src.rpm
-
-Finally, install the RPM that was just created.
-
     su -c "yum --nogpgcheck -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-gtkspell-2.0.16-*.rpm" -
 
-## Building Window Merge with Pidgin
+Run similar commands to build Pidgin's libraries.  Note that two RPMs will actually be created and installed: one for libpurple and one for libpidgin.
 
-With GtkSpell and its dependencies installed, there is one more library needed to build Pidgin.
+    su -c "yum-builddep -y '$PWD/mingw32-libpidgin-2.10.3-1.fc16.src.rpm'" -
+    rpmbuild --rebuild mingw32-libpidgin-2.10.3-1.fc16.src.rpm
+    su -c "yum --nogpgcheck -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-lib{purple,pidgin}-2.10.3-*.rpm" -
 
-    su -c 'yum -y install mingw32-libxml2' -
+## Building Window Merge
 
-Now we are ready to download and get into the Pidgin source.
-
-    curl -L https://downloads.sourceforge.net/pidgin/pidgin-2.10.1.tar.bz2 | tar -xj
-    cd pidgin-2.10.1
-
-The build process needs to know the locations of some MinGW tools.  This file download into the top Pidgin directory will define everything necessary.
-
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/local.mak
-
-Pidgin still specifies a compiler flag that was obsoleted and removed, and it now causes errors.  Get rid of it, then move to the Pidgin plugins directory.
-
-    sed -i -e 's/ -mno-cygwin//' libpurple/win32/global.mak
-    cd pidgin/plugins
-
-**Please do not use this step until a release for 0.2 is available...** If you want to build a released version of the plugin, enter the following commands (specifying the version).  **Only run either this or the following step.**
+**Only run either this or the following step.**  If you want to build a released version of the plugin, enter the following commands.
 
     curl -L https://github.com/downloads/dm0-/window_merge/window_merge-0.2.tar.gz | tar -xz
     cd window_merge-0.2
 
-If you want to build the latest code on GitHub, run the following to download and prepare everything.  **Only run either this or the previous step.**
+**Only run either this or the previous step.**  If you want to build the latest code on GitHub, run the following to download and prepare everything.
 
     su -c 'yum -y install git libtool' -
     git clone https://github.com/dm0-/window_merge.git
@@ -62,22 +61,20 @@ If you want to build the latest code on GitHub, run the following to download an
     mkdir m4
     autoreconf -fi
 
-Download the file defining the build process for Windows.
+The easiest way to compile with MinGW is to use the distribution's packaging macro to run the configure script.  Once it is configured, the plugin can be built with the standard make command.
 
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/Makefile.mingw
+    rpm -E %_mingw32_configure | bash
+    make clean all
 
-Compile the plugin.
-
-    ./configure
-    make -f Makefile.mingw clean all
+If everything went successfully, the finished plugin should be located at _.libs/window_merge.dll_ from the current directory.
 
 ## Installing Window Merge in Windows
 
-The finished plugin should now be the file _window_merge.dll_ in the current directory.  How to get that file to your Windows installation will depend on how you are running Fedora.  You could enter the following command to open the file browser.
+How to get the plugin's DLL file to your Windows installation will depend on how you are running Fedora.  You could enter the following command to open the file browser.
 
-    nautilus .
+    nautilus .libs
 
-It should display hard drives on the side bar, which you could use to access your Windows installation.  The file _window_merge.dll_ can simply be dragged into the appropriate disk.  If all else fails, the file can be uploaded to the web from Fedora and later downloaded to Windows.
+It should display hard drives on the side bar, which you could potentially use to access your Windows installation.  The file _window_merge.dll_ can simply be dragged into the appropriate disk.  If all else fails, the file can be uploaded to the web from Fedora and later downloaded to Windows.
 
 Once _window_merge.dll_ is available on your Windows installation, it should be placed in your _Application Data\\.purple\\plugins_ or _AppData\\.purple\\plugins_ folder in your home directory, depending on which version of Windows you are using.  You also may need to create the _plugins_ folder if it doesn't exist.
 

@@ -39,7 +39,7 @@ Next download the spec file and install its build dependencies.
 
     pushd $(rpm -E %_specdir)
     curl -LO https://raw.github.com/dm0-/window_merge/master/pidgin-window_merge.spec
-    su -c 'yum-builddep -y pidgin-window_merge.spec' -
+    su -c "yum-builddep -y $PWD/pidgin-window_merge.spec" -
     popd
 
 At this point, the spec file can be modified to specify a different version or particular a GitHub commit.  This step will simply download the source for the released version given in the spec.

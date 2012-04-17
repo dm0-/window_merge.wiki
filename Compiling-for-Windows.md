@@ -19,7 +19,7 @@ This method will use pre-built RPMs so that only the plugin itself remains to be
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.noarch.rpm
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpurple-2.10.3-1.fc16.noarch.rpm
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.noarch.rpm
-    su -c "yum --nogpgcheck -y install '$PWD'/mingw32-*.noarch.rpm" -
+    su -c "yum -y install '$PWD'/mingw32-*.noarch.rpm" -
 
 ### The Long Way
 
@@ -32,19 +32,17 @@ Download pre-built source RPMs for GtkSpell and Pidgin libraries.
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.src.rpm
     curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.src.rpm
 
-_The instructions beyond this point will simply build the RPMs from source.  It is assumed that if you need to modify the sources, you'll know what you need to do._
-
 Since GtkSpell is required by Pidgin, it will be built and installed first.  The following commands will retrieve its dependencies, build the RPM, and install it.
 
     su -c "yum-builddep -y '$PWD/mingw32-gtkspell-2.0.16-1.fc16.src.rpm'" -
     rpmbuild --rebuild mingw32-gtkspell-2.0.16-1.fc16.src.rpm
-    su -c "yum --nogpgcheck -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-gtkspell-2.0.16-*.rpm" -
+    su -c "yum -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-gtkspell-2.0.16-*.rpm" -
 
 Run similar commands to build Pidgin's libraries.  Note that two RPMs will actually be created and installed: one for libpurple and one for libpidgin.
 
     su -c "yum-builddep -y '$PWD/mingw32-libpidgin-2.10.3-1.fc16.src.rpm'" -
     rpmbuild --rebuild mingw32-libpidgin-2.10.3-1.fc16.src.rpm
-    su -c "yum --nogpgcheck -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-lib{purple,pidgin}-2.10.3-*.rpm" -
+    su -c "yum -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-lib{purple,pidgin}-2.10.3-*.rpm" -
 
 ## Building Window Merge
 
@@ -66,7 +64,7 @@ The easiest way to compile with MinGW is to use the distribution's packaging mac
     rpm -E %_mingw32_configure | bash
     make clean all
 
-If everything went successfully, the finished plugin should be located at _.libs/window_merge.dll_ from the current directory.
+The finished plugin should be located at _.libs/window_merge.dll_ from the current directory.
 
 ## Installing Window Merge in Windows
 

@@ -49,8 +49,10 @@ At this point, the spec file can be modified to use a different version or parti
 Finally build and install the RPM.
 
     rpmbuild -ba $(rpm -E %_specdir)/pidgin-window_merge.spec
-    su -c "yum install $(rpm -E %_rpmdir)/$(uname -m)/pidgin-window_merge-[0-9]*.rpm" -
+    su -c "yum -y install $(rpm -E %_rpmdir/%_arch)/pidgin-window_merge-[0-9]*.rpm" -
 
 ## Translations
 
-The source is currently in a quasi-i18n-ready state because I barely trust myself to produce intelligible English strings, let alone in other languages.  If anyone would like to contribute translations, please create a GitHub issue to that effect, and I will clean up the source to create a usable POT file for translators.
+If anyone would like to contribute translations, please download [this template file](/downloads/dm0-/window_merge/pidgin-window_merge.pot) which can be fed into the _msginit_ command.  Please use UTF-8 as the character encoding for your output file.
+
+The project does not currently attempt to build translations to avoid having configure check for unnecessary commands, etc.  Support for that will be added when a translation is committed for it to build.

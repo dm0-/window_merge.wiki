@@ -1,6 +1,6 @@
 This page outlines how to build the Pidgin Window Merge plugin with MinGW to be used on Microsoft Windows.
 
-These instructions are written for the GNU/Linux distribution Fedora.  If you do not have Fedora installed, the least intrusive way to build this plugin would be to [download a Fedora Live CD image](https://get.fedoraproject.org).  Note the ISO can be burned to a disc, installed to a USB stick, or run virtually.  (The instructions are confirmed to work with Fedora 16 running in a diskless virtual machine given 1GB of memory.)  A Live CD will allow you to run the following steps without installing anything to your hard drives.
+These instructions are written for the GNU/Linux distribution Fedora.  **The build dependencies were rewritten for Fedora 17 standards; use that version for best results.**  If you do not have Fedora installed, the least intrusive way to build this plugin would be to [download a Fedora Live CD image](https://get.fedoraproject.org).  Note the ISO can be burned to a disc, installed to a USB stick, or run virtually.  This will allow you to run the following steps without installing anything to your hard drives.
 
 The commands given here are all to be copied and pasted into a terminal displaying a bash prompt.  You can open a terminal by navigating the _Applications_/_System Tools_ menus or by pressing Alt+F2 and entering _gnome-terminal_.
 
@@ -10,15 +10,15 @@ The commands given here are all to be copied and pasted into a terminal displayi
 
 ## Installing Build Dependencies
 
-A few MinGW libraries are required to easily build Pidgin plugins for Windows that are not yet included in Fedora repositories.  Choose one of the following two methods to install them.
+A few MinGW libraries are required to easily build Pidgin plugins for Windows that are not yet included in Fedora repositories.  Choose one of the following two methods to install them.  Note this section only needs to be completed once (for persistent installations).
 
 ### The Fast Way
 
 This method will use pre-built RPMs so that only the plugin itself remains to be compiled.  Manually download and install the packages by pasting the following lines into the terminal.
 
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.noarch.rpm
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpurple-2.10.3-1.fc16.noarch.rpm
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.noarch.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-2.fc17.noarch.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpurple-2.10.4-1.fc17.noarch.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.4-1.fc17.noarch.rpm
     su -c "yum -y install '$PWD'/mingw32-*.noarch.rpm" -
 
 ### The Long Way
@@ -27,22 +27,22 @@ These MinGW libraries can also be built from source.  This is useful if you need
 
     su -c 'yum -y install redhat-rpm-config rpmdevtools yum-utils' -
 
-Download pre-built source RPMs for GtkSpell and Pidgin libraries.
+Download pre-configured source RPMs for GtkSpell and Pidgin libraries.
 
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-gtkspell-2.0.16-1.fc16.src.rpm
-    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw32-libpidgin-2.10.3-1.fc16.src.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw-gtkspell-2.0.16-2.fc17.src.rpm
+    curl -LO https://sites.google.com/site/dm0uploads/pwm/mingw-pidgin-2.10.4-1.fc17.src.rpm
 
 Since GtkSpell is required by Pidgin, it will be built and installed first.  The following commands will retrieve its dependencies, build the RPM, and install it.
 
-    su -c "yum-builddep -y '$PWD/mingw32-gtkspell-2.0.16-1.fc16.src.rpm'" -
-    rpmbuild --rebuild mingw32-gtkspell-2.0.16-1.fc16.src.rpm
+    su -c "yum-builddep -y '$PWD'/mingw-gtkspell-2.0.16-2.fc17.src.rpm" -
+    rpmbuild --rebuild mingw-gtkspell-2.0.16-2.fc17.src.rpm
     su -c "yum -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-gtkspell-2.0.16-*.rpm" -
 
 Run similar commands to build Pidgin's libraries.  Note that two RPMs will actually be created and installed: one for libpurple and one for libpidgin.
 
-    su -c "yum-builddep -y '$PWD/mingw32-libpidgin-2.10.3-1.fc16.src.rpm'" -
-    rpmbuild --rebuild mingw32-libpidgin-2.10.3-1.fc16.src.rpm
-    su -c "yum -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-lib{purple,pidgin}-2.10.3-*.rpm" -
+    su -c "yum-builddep -y '$PWD'/mingw-pidgin-2.10.4-1.fc17.src.rpm" -
+    rpmbuild --rebuild mingw-pidgin-2.10.4-1.fc17.src.rpm
+    su -c "yum -y install '$(rpm -E %_rpmdir/noarch)'/mingw32-lib{purple,pidgin}-2.10.4-*.rpm" -
 
 ## Building Window Merge
 
@@ -61,7 +61,7 @@ Run similar commands to build Pidgin's libraries.  Note that two RPMs will actua
 
 The easiest way to compile with MinGW is to use the distribution's packaging macro to run the configure script.  Once it is configured, the plugin can be built with the standard make command.
 
-    rpm -E %_mingw32_configure | bash
+    rpm -E %mingw32_configure | bash
     make clean all
 
 The finished plugin should be located at _.libs/window_merge.dll_ from the current directory.

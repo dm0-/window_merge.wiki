@@ -15,7 +15,7 @@ The current directory should now have the configure script and be ready to build
 
 For Microsoft Windows, see [these instructions](https://github.com/dm0-/window_merge/wiki/Compiling-for-Windows) for one way to compile with MinGW.  (This is the method used to create window_merge.dll on the downloads page.)
 
-You could also try the [method recommended by Pidgin developers](http://developer.pidgin.im/wiki/Scripting%20and%20Plugins#HowdoIcompileapluginWindows).  It is fairly straightforward to create a _local.mak_ file and adapt an existing _Makefile.mingw_ from the ticker plugin, for example.
+You could also try the [method recommended by Pidgin developers](http://developer.pidgin.im/wiki/Scripting%20and%20Plugins#HowdoIcompileapluginWindows).  It is fairly straightforward to create a _local.mak_ file and adapt an existing _Makefile.mingw_ from the _ticker_ plugin, for example.
 
 ### Unix
 
@@ -53,6 +53,10 @@ Finally build and install the RPM.
 
 ## Translations
 
-If anyone would like to contribute translations, please download [this template file](/downloads/dm0-/window_merge/pidgin-window_merge.pot) which can be fed into the _msginit_ command.  Please use UTF-8 as the character encoding for your output file.
+To translate the plugin into another language, please download [this template file](/downloads/dm0-/window_merge/pidgin-window_merge.pot).  With the _gettext_ package installed, the following command can be run to simplify the initial customization of the template.  (This example uses Korean for the language code; specify your own.)
 
-The project does not currently attempt to build translations to avoid having configure check for unnecessary commands, etc.  Support for that will be added when a translation is committed for it to build.
+    msginit -i pidgin-window_merge.pot -l ko
+
+This should write the file _ko.po_, where you can begin entering the translated strings.  If possible, save the file with UTF-8 character encoding.
+
+If you would like to contribute your translation to the project, please open a GitHub issue to that effect or e-mail your PO file to me.  (Be sure to note if you want a different name/e-mail used in the _ChangeLog_ credit than what is in the PO file.)  It will be committed along with support for building and installing localization files.

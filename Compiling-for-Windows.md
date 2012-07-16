@@ -48,8 +48,8 @@ Run similar commands to build Pidgin's libraries.  Note that two RPMs will actua
 
 **Only run either this or the following step.**  If you want to build a released version of the plugin, enter the following commands.
 
-    curl -L https://github.com/downloads/dm0-/window_merge/window_merge-0.2.tar.gz | tar -xz
-    cd window_merge-0.2
+    curl -L https://github.com/downloads/dm0-/window_merge/window_merge-0.3.tar.gz | tar -xz
+    cd window_merge-0.3
 
 **Only run either this or the previous step.**  If you want to build the latest code on GitHub, run the following to download and prepare everything.
 
@@ -64,7 +64,12 @@ The easiest way to compile with MinGW is to use the distribution's packaging mac
     rpm -E %mingw32_configure | bash
     make clean all
 
-The finished plugin should be located at _.libs/window_merge.dll_ from the current directory.
+The finished plugin should be located at _.libs/window_merge.dll_ from the current directory.  If you retrieved the source with git, you can run one more optional step to create an installation wizard.
+
+    su -c 'yum -y install mingw32-nsis' -
+    makensis pidgin-window_merge.nsi
+
+An EXE file should have been created in the current directory.  This file can be executed on the Windows system instead of manually installing the bare DLL, if desired.
 
 ## Installing Window Merge in Windows
 

@@ -1,6 +1,6 @@
 ## Preparing Code from GitHub
 
-To get a workable source tree from the latest code on GitHub, run the following commands on a bash prompt.  (You will need to have _git_ and _libtool_ installed, which should also require _autoconf_ and _automake_ as dependencies.)
+To get a workable source tree from the latest code on GitHub, run the following commands on a bash prompt.  (You will need to have _git_, _autoconf_, _automake_, and _libtool_ installed.)
 
     git clone https://github.com/dm0-/window_merge.git
     cd window_merge
@@ -28,7 +28,7 @@ The install command can also be run as root without overriding the _plugindir_ v
 
 ### GNU/Linux (RPM-based)
 
-A spec file for building RPMs is included in with the source on GitHub.  It was written for Fedora, but should be generally usable.  The following steps will build the RPM on Fedora.
+A spec file for building RPMs is included with the source on GitHub.  It was written for Fedora, but should be generally usable.  The following steps will build the RPM on Fedora.
 
 First set up a build tree.
 
@@ -53,10 +53,28 @@ Finally build and install the RPM.
 
 ## Translations
 
-To translate the plugin into another language, please download [this template file](/downloads/dm0-/window_merge/pidgin-window_merge.pot).  With the _gettext_ package installed, the following command can be run to simplify the initial customization of the template.  (This example uses Korean for the language code; specify your own.)
+To write translations, the _gettext_ package must be installed.  These commands will generate a template file.
 
-    msginit -i pidgin-window_merge.pot -l ko
+    git clone https://github.com/dm0-/window_merge.git
+    cd window_merge
+    git revert --no-edit b8120c47b5
+    mkdir m4
+    autoreconf -fi
+    ./configure
+    make -C po
 
-This should write the file _ko.po_, where you can begin entering the translated strings.  If possible, save the file with UTF-8 character encoding.
+The template file at _po/pidgin-window_merge.pot_ can be used to initialize a PO file for your language code.  This command uses _ko_ (Korean) as an example; substitute your own code in the two instances below.
+
+    msginit -i po/pidgin-window_merge.pot -l ko -o po/ko.po
+
+This should write the file _ko.po_ in the _po_ directory, where you can begin entering the translated strings.  If possible, save the file with UTF-8 character encoding.  When finished, run the following to reconfigure your language code into the build process.
+
+    echo ko >> po/LINGUAS
+    ./configure
+
+These commands will then rebuild the entire project along with your translations.
+
+    rm -f po/pidgin-window_merge.pot po/*.gmo
+    make clean all
 
 If you would like to contribute your translation to the project, please open a GitHub issue to that effect or e-mail your PO file to me.  (Be sure to note if you want a different name/e-mail used in the _ChangeLog_ credit than what is in the PO file.)  It will be committed along with support for building and installing localization files.

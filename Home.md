@@ -51,6 +51,25 @@ Finally build and install the RPM.
     rpmbuild -ba $(rpm -E %_specdir)/pidgin-window_merge.spec
     su -c "yum -y install $(rpm -E %_rpmdir/%_arch)/pidgin-window_merge-[0-9]*.rpm" -
 
+### GNU/Linux (Debian-based)
+
+#### Ubununtu 14.04
+
+First install Pidgin development headers
+
+    sudo apt-get install pidgin-dev
+
+Now build the plugin
+
+    git clone https://github.com/dm0-/window_merge.git
+    cd window_merge
+    mkdir m4
+    autoreconf -fi
+    ./configure
+    make install plugindir=~/.purple/plugins
+
+
+
 ## Translations
 
 To write translations, the _gettext_ package must be installed.  These commands will generate a template file.

@@ -53,7 +53,7 @@ Finally build and install the RPM.
 
 ### GNU/Linux (Debian-based)
 
-#### Ubununtu 14.04
+#### Ubuntu 14.04
 
 First install Pidgin development headers
 

@@ -22,7 +22,7 @@ You could also try the [method recommended by Pidgin developers](http://develope
 Pidgin development files are required to compile this plugin.  Distribution-provided packages will probably be named either _pidgin-devel_ or _pidgin-dev_.  For a sane build environment, the following commands should build and install the plugin for your user account.
 
     ./configure
-    make install plugindir=~/.purple/plugins
+    make install plugindir=$HOME/.purple/plugins
 
 The install command can also be run as root without overriding the _plugindir_ variable to install the plugin globally, making it available to all users.  Note _make install_ will also install a libtool archive file, which probably isn't necessary on a modern system.
 
